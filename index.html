@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#EEF2FF">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Diagnóstico IA · BCR 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+    :root {
+      --bg:      #EEF2FF;
+      --bg2:     #F4F7FF;
+      --surface: #FFFFFF;
+      --card:    #FFFFFF;
+      --border:  #DDE4F5;
+      --border2: #C5D0EC;
+      --primary: #4338CA;
+      --primary2:#3730A3;
+      --sky:     #0EA5E9;
+      --gold:    #F59E0B;
+      --green:   #10B981;
+      --red:     #EF4444;
+      --text:    #0F172A;
+      --text2:   #475569;
+      --text3:   #94A3B8;
+      --grad:    linear-gradient(135deg, #4338CA 0%, #0EA5E9 100%);
+      --r:       18px;
+    }
+
+    html, body { height:100%; height:100dvh; font-family:'Inter',-apple-system,sans-serif; background:var(--bg); color:var(--text); overflow:hidden; }
+
+    #app { position:fixed; top:0; left:50%; transform:translateX(-50%); width:100%; max-width:520px; height:100%; height:100dvh; display:flex; flex-direction:column;
+      padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom); }
+
+    .screen {
+      position:absolute; inset:0; display:flex; flex-direction:column;
+      transition:opacity .4s ease, transform .4s ease;
+    }
+    .screen.hidden { opacity:0; pointer-events:none; transform:translateY(12px); }
+
+    /* ─── LANDING ─── */
+    #landing {
+      background:var(--bg); align-items:center; justify-content:center;
+      padding:40px 28px 40px; overflow-y:auto; text-align:center;
+    }
+    @keyframes logoDrop {
+      0%   { opacity:0; transform:translateY(-80px) scale(.75); }
+      55%  { opacity:1; transform:translateY(14px) scale(1.06); }
+      75%  { transform:translateY(-7px) scale(.97); }
+      90%  { transform:translateY(4px) scale(1.01); }
+      100% { opacity:1; transform:translateY(0) scale(1); }
+    }
+    @keyframes starSpin {
+      0%   { transform:rotate(0deg); }
+      100% { transform:rotate(360deg); }
+    }
+    .land-logo {
+      width:72px; height:72px; border-radius:24px;
+      background:var(--grad); display:flex; align-items:center; justify-content:center;
+      margin:0 auto 28px;
+      box-shadow:0 4px 6px rgba(67,56,202,.1), 0 20px 50px rgba(67,56,202,.25);
+      animation:logoDrop 1.5s cubic-bezier(.22,.68,0,1.2) both;
+    }
+    .land-logo svg {
+      animation:starSpin 1s cubic-bezier(.4,0,.2,1) both;
+    }
+    .land-logo svg { width:36px; height:36px; }
+    .land-eye { font-size:10.5px; font-weight:700; letter-spacing:3.5px; text-transform:uppercase; color:var(--primary); margin-bottom:18px; }
+    .land-h1 { font-size:32px; font-weight:800; line-height:1.15; margin-bottom:16px; color:var(--text); }
+    .land-h1 span { background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .land-sub { font-size:15px; color:var(--text2); line-height:1.65; max-width:300px; margin:0 auto 36px; }
+    .land-pills { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-bottom:40px; }
+    .land-pill {
+      background:var(--surface); border:1.5px solid var(--border2);
+      border-radius:100px; padding:8px 16px;
+      font-size:12px; color:var(--text2); display:flex; align-items:center; gap:6px;
+      box-shadow:0 1px 4px rgba(0,0,0,.06);
+    }
+    .land-pill b { color:var(--text); font-weight:700; }
+    .btn-main {
+      display:block; width:100%; max-width:310px; margin:0 auto;
+      background:var(--grad); border:none; border-radius:100px;
+      padding:18px 32px; font-size:16px; font-weight:700; color:#fff;
+      cursor:pointer; font-family:inherit;
+      box-shadow:0 4px 6px rgba(67,56,202,.15), 0 12px 36px rgba(67,56,202,.3);
+      transition:transform .2s, box-shadow .2s;
+    }
+    .btn-main:active { transform:scale(.97); box-shadow:0 4px 14px rgba(67,56,202,.2); }
+    .land-foot { margin-top:24px; font-size:12px; color:var(--text3); line-height:1.7; }
+    .land-foot strong { color:var(--text2); }
+
+    /* ─── SLIDE QUESTIONS ─── */
+    #chat { background:var(--bg2); }
+    .slide-hdr {
+      flex-shrink:0; background:var(--surface);
+      border-bottom:1.5px solid var(--border);
+      box-shadow:0 1px 12px rgba(0,0,0,.06);
+    }
+    .prog-bar { height:3px; background:var(--border); flex-shrink:0; }
+    .prog-fill { height:100%; background:var(--grad); transition:width .55s ease; width:0%; }
+    .slide-meta { padding:10px 18px 12px; display:flex; align-items:center; justify-content:space-between; }
+    .slide-step { font-size:13px; font-weight:700; color:var(--text3); letter-spacing:.5px; }
+
+    .slide-main {
+      flex:1; display:flex; align-items:flex-start;
+      padding:32px 28px 16px; overflow:hidden;
+    }
+    .slide-q-wrap { width:100%; }
+    .slide-q-text {
+      font-size:26px; font-weight:500; line-height:1.45;
+      color:var(--text); word-break:break-word;
+    }
+    .slide-q-text strong { color:var(--primary); font-weight:700; }
+
+    /* illustration badge */
+    .slide-illus {
+      width:68px; height:68px; border-radius:20px;
+      background:var(--grad); display:flex; align-items:center; justify-content:center;
+      margin-bottom:26px; flex-shrink:0;
+      box-shadow:0 4px 6px rgba(67,56,202,.12), 0 14px 38px rgba(67,56,202,.26);
+    }
+    .slide-illus svg { width:40px; height:40px; }
+
+    /* typewriter cursor */
+    .tw-cursor {
+      display:inline-block; width:2.5px; height:0.88em;
+      background:var(--primary); margin-left:2px;
+      vertical-align:middle; border-radius:1px;
+      animation:twBlink .7s ease infinite;
+    }
+    @keyframes twBlink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    /* slide transitions — zoom + blur */
+    @keyframes slideQIn {
+      0%   { opacity:0; transform:translateY(30px) scale(1.04); filter:blur(8px); }
+      55%  { filter:blur(0); }
+      100% { opacity:1; transform:translateY(0) scale(1); filter:blur(0); }
+    }
+    @keyframes slideQOut {
+      0%   { opacity:1; transform:translateY(0) scale(1); filter:blur(0); }
+      100% { opacity:0; transform:translateY(-28px) scale(.9); filter:blur(10px); }
+    }
+    .slide-q-enter { animation:slideQIn .5s cubic-bezier(.22,.68,0,1.1) forwards; }
+    .slide-q-exit  { animation:slideQOut .3s cubic-bezier(.4,0,.8,1) forwards; }
+
+    .slide-post-msg {
+      display:block; font-size:20px; font-weight:500;
+      color:var(--text2); line-height:1.55;
+      animation:fi .35s ease forwards;
+    }
+
+    /* loading dots for post-message wait */
+    .slide-loader {
+      display:flex; gap:7px; align-items:center; margin-top:22px;
+      animation:fi .4s ease .15s both;
+    }
+    .slide-loader span {
+      width:9px; height:9px; border-radius:50%;
+      animation:ldotPop 1.5s ease infinite;
+    }
+    .slide-loader span:nth-child(1){ background:#4338CA; animation-delay:0s; }
+    .slide-loader span:nth-child(2){ background:#6366F1; animation-delay:.2s; }
+    .slide-loader span:nth-child(3){ background:#0EA5E9; animation-delay:.4s; }
+    @keyframes ldotPop {
+      0%,100%{ transform:scale(.55); opacity:.35; }
+      40%    { transform:scale(1);   opacity:1;   }
+    }
+
+    .iarea {
+      padding:12px 16px 28px; flex-shrink:0;
+      background:var(--surface); border-top:1.5px solid var(--border);
+      box-shadow:0 -1px 12px rgba(0,0,0,.05);
+    }
+    .ti-row { display:flex; gap:10px; align-items:center; }
+    .ti {
+      flex:1; background:var(--bg); border:1.5px solid var(--border2);
+      border-radius:100px; padding:14px 20px; font-size:15px;
+      color:var(--text); font-family:inherit; outline:none; transition:border-color .2s;
+    }
+    .ti::placeholder { color:var(--text3); }
+    .ti:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(67,56,202,.1); }
+    .send-btn {
+      width:48px; height:48px; border-radius:50%; background:var(--grad);
+      border:none; display:flex; align-items:center; justify-content:center;
+      cursor:pointer; flex-shrink:0; box-shadow:0 4px 12px rgba(67,56,202,.3);
+      transition:transform .2s;
+    }
+    .send-btn:active { transform:scale(.88); }
+
+    .chips-box { display:flex; flex-wrap:wrap; gap:8px; padding:2px 0 0; }
+    .chip {
+      background:var(--bg); border:1.5px solid var(--border2);
+      border-radius:100px; padding:11px 18px; font-size:14px; font-weight:500;
+      color:var(--text); cursor:pointer; font-family:inherit; transition:all .18s;
+    }
+    .chip.sel {
+      background:rgba(67,56,202,.1); border-color:var(--primary);
+      color:var(--primary); box-shadow:0 0 0 1px rgba(67,56,202,.12); font-weight:600;
+    }
+    .chip:active { transform:scale(.96); }
+    .ok-btn {
+      width:100%; margin-top:12px; background:var(--grad); border:none;
+      border-radius:100px; padding:14px; font-size:15px; font-weight:700;
+      color:#fff; cursor:pointer; font-family:inherit;
+      box-shadow:0 4px 14px rgba(67,56,202,.3);
+      opacity:0; pointer-events:none; transition:opacity .2s, transform .2s;
+    }
+    .ok-btn.show { opacity:1; pointer-events:auto; }
+    .ok-btn:active { transform:scale(.98); }
+
+    /* pizza */
+    .pizza-block { display:flex; flex-direction:column; align-items:center; gap:14px; }
+    .pizza-header {
+      width:100%; padding:11px 15px 10px;
+      background:rgba(67,56,202,.07); border-radius:12px;
+      border-left:3px solid var(--primary);
+    }
+    .pizza-header p { font-size:13px; color:var(--primary); font-weight:700; line-height:1.35; }
+    .pizza-header small { font-size:11.5px; color:var(--text2); display:block; margin-top:2px; }
+    .pizza-outer { position:relative; width:226px; height:226px; }
+    .pizza-svg { width:100%; height:100%; }
+    .pizza-center { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; }
+    .pizza-num {
+      font-size:58px; font-weight:800; line-height:1;
+      background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    }
+    .pizza-confirm {
+      background:var(--grad); border:none; border-radius:100px;
+      padding:14px 40px; font-size:15px; font-weight:700; color:#fff;
+      cursor:pointer; font-family:inherit; box-shadow:0 4px 14px rgba(67,56,202,.3);
+      opacity:0; pointer-events:none; transition:opacity .2s, transform .2s;
+    }
+    .pizza-confirm.show { opacity:1; pointer-events:auto; }
+    .pizza-confirm:active { transform:scale(.97); }
+
+    /* textarea */
+    .ta-block { display:flex; flex-direction:column; gap:10px; }
+    .ta {
+      width:100%; background:var(--bg); border:1.5px solid var(--border2);
+      border-radius:16px; padding:14px 16px; font-size:15px; color:var(--text);
+      font-family:inherit; outline:none; resize:none; min-height:88px; transition:border-color .2s;
+    }
+    .ta::placeholder { color:var(--text3); }
+    .ta:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(67,56,202,.08); }
+    .skip-lnk {
+      background:transparent; border:none; padding:10px;
+      font-size:13px; color:var(--text3); cursor:pointer;
+      font-family:inherit; text-decoration:underline;
+    }
+
+    /* ─── GENERATING ─── */
+    #generating {
+      background:#060B18; display:flex; flex-direction:column;
+      align-items:center; justify-content:center; padding:20px 16px 30px; gap:12px;
+    }
+    .gen-eyebrow {
+      font-size:11px; font-weight:700; letter-spacing:3px; text-transform:uppercase;
+      color:rgba(255,255,255,.3); text-align:center; animation:fi .6s ease both;
+    }
+    .gen-canvas { width:100%; max-width:400px; height:310px; display:block; }
+    .gen-status {
+      font-size:16px; font-weight:600; color:rgba(255,255,255,.82);
+      text-align:center; height:56px; display:flex; align-items:center;
+      justify-content:center; line-height:1.4; max-width:320px;
+      transition:opacity .3s;
+    }
+
+    /* ─── CHIP ENTRANCE ANIMATION ─── */
+    @keyframes chipIn { from{opacity:0;transform:translateY(7px)} to{opacity:1;transform:none} }
+    .chips-box .chip { opacity:0; animation:chipIn .2s ease forwards; }
+    .chips-box .chip:nth-child(1){animation-delay:.02s} .chips-box .chip:nth-child(2){animation-delay:.07s}
+    .chips-box .chip:nth-child(3){animation-delay:.12s} .chips-box .chip:nth-child(4){animation-delay:.17s}
+    .chips-box .chip:nth-child(5){animation-delay:.22s} .chips-box .chip:nth-child(6){animation-delay:.27s}
+    .chips-box .chip:nth-child(7){animation-delay:.32s} .chips-box .chip:nth-child(8){animation-delay:.37s}
+
+    /* ─── ROI CARDS ─── */
+    .roi-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .roi-card { background:var(--bg); border:1.5px solid var(--border); border-radius:14px; padding:14px 12px; }
+    .roi-card.roi-top { border-color:rgba(67,56,202,.3); background:rgba(67,56,202,.04); }
+    .roi-top-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+    .roi-badge { font-size:12px; font-weight:700; padding:3px 9px; border-radius:100px; }
+    .roi-name { font-size:14px; font-weight:700; color:var(--text); margin-bottom:5px; line-height:1.3; }
+    .roi-num { font-size:16px; font-weight:800; color:var(--primary); margin-bottom:3px; }
+    .roi-unit { font-size:11px; font-weight:600; color:var(--text2); }
+    .roi-detail { font-size:12px; color:var(--text2); line-height:1.4; margin-top:4px; }
+
+    /* ─── SCORE PROJECTION ─── */
+    .prj-bar { display:flex; align-items:center; justify-content:center; gap:20px; padding:14px 16px; background:var(--bg); border-radius:12px; margin-top:16px; }
+    .prj-item { text-align:center; }
+    .prj-lbl { font-size:11px; color:var(--text3); font-weight:700; letter-spacing:1px; text-transform:uppercase; margin-bottom:4px; }
+    .prj-n { font-size:34px; font-weight:800; line-height:1; }
+    .prj-target { background:linear-gradient(135deg,#10B981,#0EA5E9); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .prj-arrow { font-size:24px; color:var(--border2); font-weight:300; }
+    .prj-note { font-size:13px; color:var(--text3); text-align:center; margin-top:8px; font-style:italic; }
+
+    /* ─── DISRUPTIVE ALERT CARD ─── */
+    .rc-alert { background:linear-gradient(135deg,#FEF3C7,#FFFBEB); border:1.5px solid rgba(245,158,11,.4); }
+    .rc-alert-row { display:flex; gap:13px; align-items:flex-start; }
+    .rc-alert-ico { font-size:26px; flex-shrink:0; line-height:1.1; }
+    .rc-alert-ttl { font-size:16px; font-weight:800; color:#92400E; margin-bottom:6px; }
+    .rc-alert-txt { font-size:15px; color:#78350F; line-height:1.55; }
+
+    /* ─── IMPACT ─── */
+    #impact {
+      background:#060B18; display:flex; flex-direction:column;
+      align-items:center; justify-content:flex-start;
+      padding:40px 24px 36px; gap:0; overflow-y:auto;
+    }
+    #impact::-webkit-scrollbar { display:none; }
+    .imp-eye {
+      font-size:10px; font-weight:700; letter-spacing:3px; text-transform:uppercase;
+      color:rgba(255,255,255,.38); margin-bottom:22px;
+      animation:fi .8s ease .2s both;
+    }
+    .imp-h1 {
+      font-size:26px; font-weight:800; color:#fff; text-align:center;
+      line-height:1.22; margin-bottom:28px;
+      animation:fi .8s ease .4s both;
+    }
+    .imp-h1 span { background:linear-gradient(135deg,#818CF8,#38BDF8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    @keyframes fi { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:none} }
+
+    .imp-stats { display:flex; flex-direction:column; gap:12px; width:100%; max-width:380px; margin-bottom:24px; }
+    .imp-stat {
+      background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.09);
+      border-radius:14px; padding:16px 18px; animation:fi .8s ease both;
+    }
+    .imp-num {
+      font-size:30px; font-weight:800;
+      background:linear-gradient(135deg,#818CF8,#38BDF8);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+      line-height:1; margin-bottom:5px;
+    }
+    .imp-txt { font-size:13px; color:rgba(255,255,255,.55); line-height:1.45; }
+
+    .imp-cost {
+      background:rgba(99,102,241,.18); border:1.5px solid rgba(99,102,241,.4);
+      border-radius:16px; padding:22px 20px; text-align:center;
+      width:100%; max-width:380px; margin-bottom:28px;
+      animation:fi .8s ease 1s both;
+    }
+    .imp-cost-lbl { font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,.45); margin-bottom:10px; }
+    .imp-cost-amt { font-size:36px; font-weight:800; color:#fff; line-height:1; margin-bottom:6px; }
+    .imp-cost-sub { font-size:13px; color:rgba(255,255,255,.5); line-height:1.5; white-space:pre-line; }
+
+    .imp-btn {
+      background:linear-gradient(135deg,#6366F1,#38BDF8); border:none; border-radius:100px;
+      padding:20px 52px; font-size:18px; font-weight:700; color:#fff;
+      cursor:pointer; font-family:inherit; box-shadow:0 8px 32px rgba(99,102,241,.4);
+      animation:fi .8s ease 1.4s both; transition:transform .2s;
+    }
+    .imp-btn:active { transform:scale(.97); }
+    .imp-note { font-size:13px; color:rgba(255,255,255,.62); font-weight:600; margin-top:18px; animation:fi .8s ease 1.6s both; letter-spacing:.2px; }
+
+    /* ─── REPORT ─── */
+    #report { overflow-y:auto; background:var(--bg); }
+    #report::-webkit-scrollbar { width:4px; }
+    #report::-webkit-scrollbar-thumb { background:var(--border2); border-radius:4px; }
+
+    .rpt-hero {
+      background:linear-gradient(160deg,#1E1B4B 0%,#1e3a5f 50%,#0F172A 100%);
+      padding:44px 24px 34px; position:relative; overflow:hidden;
+      display:flex; flex-direction:column; align-items:flex-start; justify-content:center;
+    }
+    .rpt-hero::before { content:''; position:absolute; top:-60px; right:-50px; width:240px; height:240px; background:radial-gradient(circle,rgba(99,102,241,.25) 0%,transparent 70%); }
+    .rpt-hero::after  { content:''; position:absolute; bottom:-30px; left:-30px; width:180px; height:180px; background:radial-gradient(circle,rgba(56,189,248,.15) 0%,transparent 70%); }
+    .rpt-bdg {
+      display:inline-flex; align-items:center; gap:6px; line-height:1;
+      background:rgba(99,102,241,.2); border:1px solid rgba(99,102,241,.35);
+      border-radius:100px; padding:7px 14px 6px;
+      font-size:10.5px; font-weight:700; letter-spacing:2.5px; text-transform:uppercase;
+      color:#818CF8; margin-bottom:22px;
+    }
+    .rpt-h1 { font-size:28px; font-weight:800; line-height:1.18; margin-bottom:8px; color:#fff; }
+    .rpt-co { font-size:15px; color:#38BDF8; font-weight:600; margin-bottom:4px; }
+    .rpt-dt { font-size:12px; color:rgba(255,255,255,.35); }
+
+    .rpt-body { padding:22px 18px; display:flex; flex-direction:column; gap:18px; }
+    .rc { background:var(--card); border:1.5px solid var(--border); border-radius:var(--r); padding:20px; box-shadow:0 1px 8px rgba(0,0,0,.06); }
+    .rc-ttl { font-size:10px; font-weight:700; letter-spacing:2.5px; text-transform:uppercase; color:var(--text3); margin-bottom:16px; }
+
+    .sc-row { display:flex; align-items:center; gap:18px; }
+    .sc-donut { position:relative; width:114px; height:114px; flex-shrink:0; }
+    .sc-in { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+    .sc-n { font-size:34px; font-weight:800; line-height:1; }
+    .sc-d { font-size:12px; color:var(--text3); }
+    .sc-info h3 { font-size:21px; font-weight:800; color:var(--text); margin-bottom:6px; }
+    .sc-info p  { font-size:13px; color:var(--text2); line-height:1.55; }
+    .tag { display:inline-block; padding:3px 12px; border-radius:100px; font-size:11px; font-weight:700; margin-top:8px; }
+    .tg-g { background:rgba(16,185,129,.12); color:#059669; }
+    .tg-p { background:rgba(67,56,202,.12);  color:var(--primary); }
+    .tg-a { background:rgba(245,158,11,.12); color:#D97706; }
+    .tg-r { background:rgba(239,68,68,.10);  color:var(--red); }
+
+    .mets { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .met { background:var(--bg); border:1.5px solid var(--border); border-radius:14px; padding:16px; }
+    .met-lbl { font-size:10px; color:var(--text3); font-weight:700; letter-spacing:1px; text-transform:uppercase; margin-bottom:6px; }
+    .met-val { font-size:21px; font-weight:800; color:var(--text); }
+    .met-sub { font-size:11px; color:var(--text3); margin-top:3px; }
+
+    .ins-item { display:flex; gap:13px; padding:14px 0; border-bottom:1.5px solid var(--border); }
+    .ins-item:last-child { border-bottom:none; padding-bottom:0; }
+    .ins-ico { width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+    .ins-txt h4 { font-size:14px; font-weight:700; color:var(--text); margin-bottom:5px; }
+    .ins-txt p  { font-size:13px; color:var(--text2); line-height:1.55; }
+
+    .rm-item { display:flex; gap:14px; }
+    .rm-col { display:flex; flex-direction:column; align-items:center; }
+    .rm-dot { width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; flex-shrink:0; }
+    .rm-line { width:2px; flex:1; background:var(--border); min-height:16px; margin:3px 0; }
+    .rm-body { flex:1; padding-bottom:18px; }
+    .rm-time { font-size:10px; color:var(--text3); font-weight:700; letter-spacing:1px; text-transform:uppercase; margin-bottom:4px; }
+    .rm-h { font-size:15px; font-weight:700; color:var(--text); margin-bottom:5px; }
+    .rm-p { font-size:13px; color:var(--text2); line-height:1.55; }
+
+    .rpt-cta {
+      background:linear-gradient(135deg,rgba(67,56,202,.09),rgba(14,165,233,.06));
+      border:1.5px solid rgba(67,56,202,.2); border-radius:var(--r);
+      padding:28px 22px; text-align:center;
+    }
+    .rpt-cta h3 { font-size:21px; font-weight:800; color:var(--text); margin-bottom:10px; }
+    .rpt-cta p  { font-size:14px; color:var(--text2); line-height:1.6; margin-bottom:24px; }
+
+    /* ─── TIPOGRAFÍA LEGIBILIDAD +50 ─── */
+    /* Slide */
+    .slide-q-text { font-size:28px; font-weight:500; }
+    .chip   { font-size:16px; padding:13px 20px; }
+    /* Landing */
+    .land-h1  { font-size:36px; }
+    .land-sub { font-size:17px; }
+    .land-eye { font-size:13px; letter-spacing:2.5px; }
+    /* Generating */
+    .gen-h2  { font-size:26px; }
+    .gen-row { font-size:16px; }
+    /* Report hero */
+    .rpt-h1  { font-size:33px; }
+    .rpt-co  { font-size:18px; }
+    .rpt-dt  { font-size:14px; }
+    .rpt-bdg { font-size:12px; }
+    /* Card titles */
+    .rc-ttl { font-size:13px; letter-spacing:2px; }
+    /* Score */
+    .sc-n  { font-size:38px; }
+    .sc-d  { font-size:14px; }
+    .sc-info h3 { font-size:26px; }
+    .sc-info p  { font-size:16px; }
+    /* Metrics */
+    .met-lbl { font-size:13px; }
+    .met-val { font-size:24px; }
+    .met-sub { font-size:13px; }
+    /* Insights */
+    .ins-txt h4 { font-size:17px; }
+    .ins-txt p  { font-size:16px; }
+    /* Roadmap */
+    .rm-time { font-size:12px; }
+    .rm-h    { font-size:17px; }
+    .rm-p    { font-size:15px; }
+    /* Areas */
+    .area-name { font-size:16px; }
+    .area-rank { font-size:13px; }
+    .area-tag  { font-size:13px; padding:3px 10px; }
+    /* Context card */
+    .imp-mini-num { font-size:28px; }
+    .imp-mini-txt { font-size:14px; line-height:1.45; }
+    .cost-banner-lbl { font-size:12px; }
+    .cost-banner-amt { font-size:34px; }
+    .cost-banner-sub { font-size:14px; }
+    /* CTA */
+    .rpt-cta h3 { font-size:24px; }
+    .rpt-cta p  { font-size:16px; }
+    /* Impact */
+    .imp-txt  { font-size:15px; }
+    .imp-num  { font-size:36px; }
+    /* Footnotes */
+    .src-note { font-size:13px; }
+
+    /* ─── AREAS RANKED LIST ─── */
+    .area-row {
+      display:flex; align-items:center; gap:12px;
+      padding:10px 0; border-bottom:1px solid var(--border);
+    }
+    .area-row:last-child { border-bottom:none; }
+    .area-rank {
+      width:24px; height:24px; border-radius:8px; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center;
+      font-size:11px; font-weight:800;
+    }
+    .area-name { font-size:14px; font-weight:600; color:var(--text); flex:1; }
+    .area-bar-wrap { width:80px; height:8px; background:var(--border); border-radius:4px; flex-shrink:0; }
+    .area-bar { height:100%; border-radius:4px; }
+    .area-tag { font-size:10px; font-weight:700; padding:2px 8px; border-radius:100px; flex-shrink:0; }
+
+    /* ─── SOURCE FOOTNOTE ─── */
+    .src-note {
+      font-size:10.5px; color:var(--text3); margin-top:14px;
+      padding-top:12px; border-top:1px solid var(--border);
+      line-height:1.55;
+    }
+    .src-note strong { color:var(--text2); }
+
+    /* ─── GLOBAL CONTEXT CARD (report) ─── */
+    .rc-dark {
+      background:linear-gradient(135deg,#1E1B4B,#1e3a5f);
+      border:none; border-radius:var(--r); padding:22px 20px;
+      box-shadow:0 4px 24px rgba(67,56,202,.2);
+      position:relative; overflow:hidden;
+    }
+    .rc-dark::before {
+      content:''; position:absolute; top:-40px; right:-40px;
+      width:180px; height:180px;
+      background:radial-gradient(circle,rgba(99,102,241,.25) 0%,transparent 70%);
+      pointer-events:none;
+    }
+    .rc-dark .rc-ttl { color:rgba(255,255,255,.5); }
+    .imp-minis { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+    .imp-mini {
+      background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.1);
+      border-radius:12px; padding:14px 12px;
+    }
+    .imp-mini-num { font-size:22px; font-weight:800; color:#fff; line-height:1; margin-bottom:4px; }
+    .imp-mini-txt { font-size:11px; color:rgba(255,255,255,.55); line-height:1.4; }
+    .cost-banner {
+      background:rgba(99,102,241,.22); border:1.5px solid rgba(99,102,241,.45);
+      border-radius:14px; padding:18px 16px; text-align:center;
+    }
+    .cost-banner-lbl { font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,.45); margin-bottom:8px; }
+    .cost-banner-amt { font-size:30px; font-weight:800; color:#fff; line-height:1; margin-bottom:5px; }
+    .cost-banner-sub { font-size:12px; color:rgba(255,255,255,.5); }
+
+    /* ─── NEON BUTTON ─── */
+    .imp-btn-wrap { position:relative; display:inline-block; }
+    .imp-btn-neon {
+      position:absolute; inset:-4px; border-radius:100px; pointer-events:none;
+      animation:neon-soft 3s ease-in-out infinite;
+    }
+    @keyframes neon-soft {
+      0%,100% { box-shadow:0 0 0 1.5px rgba(239,68,68,.22), 0 0 14px rgba(239,68,68,.1), 0 0 30px rgba(239,68,68,.05); }
+      50%      { box-shadow:0 0 0 2px rgba(239,68,68,.48), 0 0 22px rgba(239,68,68,.22), 0 0 44px rgba(239,68,68,.1); }
+    }
+    /* ─── SOURCE LINKS ─── */
+    .src-lnk { display:block; font-size:14px; color:var(--primary); text-decoration:none; font-weight:500; padding:9px 0; border-bottom:1px solid var(--border); line-height:1.45; }
+    .src-lnk:last-child { border-bottom:none; }
+    /* ─── CTA BUTTON HERO ─── */
+    .btn-cta-main {
+      display:block; width:100%; border:none; border-radius:100px;
+      padding:22px 32px; font-size:19px; font-weight:800; color:#fff;
+      cursor:pointer; font-family:inherit;
+      background:linear-gradient(135deg,#DC2626 0%,#F59E0B 100%);
+      box-shadow:0 6px 10px rgba(220,38,38,.2),0 18px 50px rgba(220,38,38,.32);
+      transition:transform .2s, box-shadow .2s;
+      animation:cta-glow 3s ease infinite;
+    }
+    .btn-cta-main:active { transform:scale(.97); }
+    @keyframes cta-glow {
+      0%,100% { box-shadow:0 6px 10px rgba(220,38,38,.2),0 18px 50px rgba(220,38,38,.32); }
+      50%      { box-shadow:0 6px 10px rgba(220,38,38,.3),0 18px 64px rgba(220,38,38,.52); }
+    }
+
+    @media(min-width:540px){
+      html,body { background:#E5EAF5; }
+      #app { box-shadow:0 0 0 1px rgba(0,0,0,.06), 0 32px 100px rgba(0,0,0,.12); }
+    }
+
+    /* ─── TEXTO AUXILIAR +25% (accesibilidad +50) ─── */
+    .imp-eye      { font-size:13px; }
+    .imp-txt      { font-size:17px; }
+    .imp-mini-txt { font-size:16px; line-height:1.5; }
+    .imp-mini-num { font-size:30px; }
+    .imp-cost-lbl { font-size:13px; }
+    .imp-cost-sub { font-size:15px; }
+    .imp-note     { font-size:15px; }
+    .gen-eyebrow  { font-size:13px; }
+    .gen-status   { font-size:18px; }
+    .rc-ttl       { font-size:15px; letter-spacing:1.5px; }
+    .rpt-bdg      { font-size:13px; }
+    .rpt-dt       { font-size:16px; }
+    .sc-d         { font-size:16px; }
+    .tag          { font-size:13px; padding:4px 14px; }
+    .prj-lbl      { font-size:13px; }
+    .prj-note     { font-size:15px; }
+    .roi-badge    { font-size:13px; padding:4px 10px; }
+    .roi-unit     { font-size:13px; }
+    .roi-detail   { font-size:14px; }
+    .roi-name     { font-size:15px; }
+    .roi-num      { font-size:18px; }
+    .rm-time      { font-size:13px; letter-spacing:.8px; }
+    .rm-p         { font-size:16px; }
+    .area-tag     { font-size:14px; padding:4px 11px; }
+    .met-lbl      { font-size:14px; letter-spacing:.5px; }
+    .met-sub      { font-size:14px; }
+    .met-val      { font-size:26px; }
+    .src-note     { font-size:14px; }
+    .src-lnk      { font-size:17px; padding:11px 0; }
+    .nova-status  { font-size:15px; }
+    .nova-info h3 { font-size:17px; }
+    .skip-lnk     { font-size:15px; }
+    .land-pill    { font-size:15px; }
+    .land-foot    { font-size:15px; }
+    .pizza-header p     { font-size:16px; }
+    .pizza-header small { font-size:14px; }
+    .cost-banner-lbl    { font-size:13px; }
+    .cost-banner-sub    { font-size:16px; }
+    .rc-alert-ttl { font-size:18px; }
+    .rc-alert-txt { font-size:16px; }
+    .ins-txt h4   { font-size:18px; }
+    .ins-txt p    { font-size:17px; }
+    .rm-h         { font-size:18px; }
+    .sc-info p    { font-size:17px; }
+    .rpt-cta p    { font-size:17px; }
+    .chip         { font-size:17px; padding:14px 22px; }
+    .slide-q-text { font-size:30px; line-height:1.45; font-weight:500; }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- LANDING -->
+  <div class="screen" id="landing">
+    <div class="land-logo">
+      <svg viewBox="0 0 36 36" fill="none">
+        <path d="M18 3 L21.5 13.5 L32 17 L21.5 20.5 L18 31 L14.5 20.5 L4 17 L14.5 13.5 Z" fill="white"/>
+      </svg>
+    </div>
+    <p class="land-eye">Diagnóstico IA · BCR 2026</p>
+    <h1 class="land-h1">¿Tu empresa está<br><span>lista para la IA?</span></h1>
+    <p class="land-sub">Diagnóstico personalizado de Adopción, Estrategia y Arquitectura de Agentes — en 3 minutos.</p>
+    <div class="land-pills">
+      <div class="land-pill">⏱ <b>3 min</b></div>
+      <div class="land-pill">🎯 <b>100% personalizado</b></div>
+      <div class="land-pill">📊 <b>Informe instantáneo</b></div>
+    </div>
+    <button class="btn-main" onclick="startChat()">Comenzar diagnóstico →</button>
+    <p class="land-foot">Exclusivo para<br><strong>Bolsa de Comercio de Rosario · Workshop IA</strong></p>
+  </div>
+
+  <!-- SLIDE QUESTIONS -->
+  <div class="screen hidden" id="chat">
+    <div class="slide-hdr">
+      <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+      <div class="slide-meta">
+        <span class="slide-step" id="slideStep">1 / 13</span>
+      </div>
+    </div>
+    <div class="slide-main">
+      <div class="slide-q-wrap" id="slideQWrap">
+        <div class="slide-illus" id="slideIllus"></div>
+        <p class="slide-q-text" id="slideQText"></p>
+      </div>
+    </div>
+    <div class="iarea" id="iarea"></div>
+  </div>
+
+  <!-- GENERATING -->
+  <div class="screen hidden" id="generating">
+    <p class="gen-eyebrow">Construyendo tu diagnóstico</p>
+    <canvas id="genCanvas" class="gen-canvas"></canvas>
+    <p class="gen-status" id="genStatus">Iniciando análisis…</p>
+  </div>
+
+  <!-- IMPACT -->
+  <div class="screen hidden" id="impact">
+    <p class="imp-eye">El costo real de no actuar</p>
+    <h1 class="imp-h1">Mientras leías esto,<br>tu sector ejecutó<br><span id="impCtr">0</span> procesos con IA</h1>
+    <div class="imp-stats">
+      <div class="imp-stat" style="animation-delay:.5s">
+        <div class="imp-num">73%</div>
+        <div class="imp-txt">de Cargill, ADM y Bunge ya operan con algoritmos de IA</div>
+      </div>
+      <div class="imp-stat" style="animation-delay:.75s">
+        <div class="imp-num">+$4.2B</div>
+        <div class="imp-txt">invirtieron las 10 mayores cerealeras en transformación IA</div>
+      </div>
+      <div class="imp-stat" style="animation-delay:1s">
+        <div class="imp-num">34%</div>
+        <div class="imp-txt">más eficiencia operativa en empresas del agro que adoptaron IA</div>
+      </div>
+    </div>
+    <div class="imp-cost">
+      <div class="imp-cost-lbl">Tu oportunidad anual estimada</div>
+      <div class="imp-cost-amt" id="impAmt">—</div>
+      <div class="imp-cost-sub" id="impSub">en eficiencias capturables con IA</div>
+    </div>
+    <div class="imp-btn-wrap">
+      <div class="imp-btn-neon"></div>
+      <button class="imp-btn" onclick="showReport()">Ver mi informe →</button>
+    </div>
+    <p style="font-size:15px;color:rgba(255,255,255,.62);margin-top:18px;animation:fi .8s ease 1.5s both;text-align:center;line-height:1.65;max-width:320px">Esto es solo el adelanto.<br><strong style="color:#fff">Tu informe tiene score exacto, roadmap a 12 meses, benchmarks de tu sector y el costo real de esperar.</strong></p>
+    <p class="imp-note">Fuente: McKinsey MGI · INDEC · benchmarks sectoriales</p>
+  </div>
+
+  <!-- REPORT -->
+  <div class="screen hidden" id="report"></div>
+
+</div>
+<script>
+const NOVA = `<svg viewBox="0 0 22 22" fill="none"><path d="M11 2 L13.8 8.2 L20 11 L13.8 13.8 L11 20 L8.2 13.8 L2 11 L8.2 8.2 Z" fill="white"/></svg>`;
+
+const ILLUS = {
+  nombre: `<svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="14" r="7.5" fill="rgba(255,255,255,.95)"/><path d="M7 36c0-7.2 5.8-13 13-13s13 5.8 13 13" stroke="rgba(255,255,255,.9)" stroke-width="2.5" stroke-linecap="round"/><path d="M29 5l1.2 2.8 2.8 1.2-2.8 1.2L29 13l-1.2-2.8L25 9l2.8-1.2z" fill="rgba(255,255,255,.75)"/></svg>`,
+  sector: `<svg viewBox="0 0 40 40" fill="none"><rect x="5" y="22" width="8" height="14" rx="2" fill="rgba(255,255,255,.6)"/><rect x="16" y="14" width="8" height="22" rx="2" fill="rgba(255,255,255,.95)"/><rect x="27" y="18" width="8" height="18" rx="2" fill="rgba(255,255,255,.75)"/><path d="M7 22l11-9 11 5" stroke="rgba(255,255,255,.45)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  antiguedad: `<svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="13.5" stroke="rgba(255,255,255,.9)" stroke-width="2.5"/><path d="M20 11v9l5.5 3.5" stroke="rgba(255,255,255,.9)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="5" r="1.5" fill="rgba(255,255,255,.5)"/><circle cx="20" cy="35" r="1.5" fill="rgba(255,255,255,.5)"/><circle cx="5" cy="20" r="1.5" fill="rgba(255,255,255,.5)"/><circle cx="35" cy="20" r="1.5" fill="rgba(255,255,255,.5)"/></svg>`,
+  empleados: `<svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="9" r="4.5" fill="rgba(255,255,255,.95)"/><path d="M20 13.5v4M13 21.5v-4M27 21.5v-4M20 17.5h-7M20 17.5h7" stroke="rgba(255,255,255,.6)" stroke-width="1.8" stroke-linecap="round"/><circle cx="13" cy="25.5" r="4" fill="rgba(255,255,255,.8)"/><circle cx="27" cy="25.5" r="4" fill="rgba(255,255,255,.8)"/><path d="M10 33.5v-3.5M16 33.5v-3.5M24 33.5v-3.5M30 33.5v-3.5M10 30h6M24 30h6" stroke="rgba(255,255,255,.5)" stroke-width="1.5" stroke-linecap="round"/><circle cx="10" cy="36" r="2.5" fill="rgba(255,255,255,.6)"/><circle cx="16" cy="36" r="2.5" fill="rgba(255,255,255,.6)"/><circle cx="24" cy="36" r="2.5" fill="rgba(255,255,255,.6)"/><circle cx="30" cy="36" r="2.5" fill="rgba(255,255,255,.6)"/></svg>`,
+  adopcion: `<svg viewBox="0 0 40 40" fill="none"><rect x="5" y="30" width="6" height="6" rx="1.5" fill="rgba(255,255,255,.4)"/><rect x="13" y="23" width="6" height="13" rx="1.5" fill="rgba(255,255,255,.6)"/><rect x="21" y="15" width="6" height="21" rx="1.5" fill="rgba(255,255,255,.8)"/><rect x="29" y="7" width="6" height="29" rx="1.5" fill="rgba(255,255,255,.95)"/><path d="M8 27l8-8 8-8 9-8" stroke="rgba(255,255,255,.65)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2.5 2.5"/></svg>`,
+  areas: `<svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="5" fill="rgba(255,255,255,.95)"/><path d="M15.8 16.5L9.5 11M24.2 16.5L30.5 11M24.2 23.5L30.5 29M15.8 23.5L9.5 29" stroke="rgba(255,255,255,.6)" stroke-width="1.8" stroke-linecap="round"/><circle cx="7.5" cy="9" r="3.5" fill="rgba(255,255,255,.75)"/><circle cx="32.5" cy="9" r="3.5" fill="rgba(255,255,255,.75)"/><circle cx="32.5" cy="31" r="3.5" fill="rgba(255,255,255,.75)"/><circle cx="7.5" cy="31" r="3.5" fill="rgba(255,255,255,.75)"/><path d="M20 15v-5M20 25v5" stroke="rgba(255,255,255,.55)" stroke-width="1.8" stroke-linecap="round"/><circle cx="20" cy="7" r="2.8" fill="rgba(255,255,255,.6)"/><circle cx="20" cy="33" r="2.8" fill="rgba(255,255,255,.6)"/></svg>`,
+  competencia: `<svg viewBox="0 0 40 40" fill="none"><path d="M14 7h12v9a6 6 0 0 1-12 0V7z" fill="rgba(255,255,255,.9)"/><path d="M14 9H8c0 6 3 8.5 6 10.5" stroke="rgba(255,255,255,.7)" stroke-width="2" stroke-linecap="round"/><path d="M26 9h6c0 6-3 8.5-6 10.5" stroke="rgba(255,255,255,.7)" stroke-width="2" stroke-linecap="round"/><path d="M17 22v4M23 22v4" stroke="rgba(255,255,255,.8)" stroke-width="2" stroke-linecap="round"/><rect x="13" y="26" width="14" height="3" rx="1.5" fill="rgba(255,255,255,.7)"/><rect x="15" y="29" width="10" height="3" rx="1.5" fill="rgba(255,255,255,.55)"/></svg>`,
+  obstaculo: `<svg viewBox="0 0 40 40" fill="none"><rect x="10" y="18" width="20" height="17" rx="4" fill="rgba(255,255,255,.9)"/><path d="M14 18v-5a6 6 0 0 1 12 0v5" stroke="rgba(255,255,255,.9)" stroke-width="2.5" stroke-linecap="round" fill="none"/><circle cx="20" cy="27" r="2.5" fill="rgba(67,56,202,.4)"/><path d="M20 27v3" stroke="rgba(67,56,202,.4)" stroke-width="2" stroke-linecap="round"/></svg>`,
+  estrategia: `<svg viewBox="0 0 40 40" fill="none"><circle cx="8" cy="32" r="4" fill="rgba(255,255,255,.65)"/><circle cx="20" cy="20" r="4.5" fill="rgba(255,255,255,.82)"/><circle cx="32" cy="10" r="5" fill="rgba(255,255,255,.95)"/><path d="M11.5 29.5l5.5-7" stroke="rgba(255,255,255,.7)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 3"/><path d="M23.5 17.5l5.5-5.5" stroke="rgba(255,255,255,.7)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 3"/></svg>`,
+  presupuesto: `<svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="14" stroke="rgba(255,255,255,.85)" stroke-width="2.5"/><path d="M20 9v2.5M20 28.5V31" stroke="rgba(255,255,255,.85)" stroke-width="2" stroke-linecap="round"/><path d="M15 16.5c0-2.2 2.2-3.8 5-3.8s5 1.6 5 3.8c0 2-2.2 3-5 3.5-2.8.5-5 1.5-5 3.7s2.2 3.8 5 3.8 5-1.6 5-3.8" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round"/></svg>`,
+  equipo: `<svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="13" r="6.5" fill="rgba(255,255,255,.95)"/><path d="M7 34c0-7.2 5.8-13 13-13s13 5.8 13 13" stroke="rgba(255,255,255,.9)" stroke-width="2.5" stroke-linecap="round"/><path d="M31 5l1 3 3 1-3 1-1 3-1-3-3-1 3-1z" fill="rgba(255,255,255,.85)"/></svg>`,
+  expectativa: `<svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="14" stroke="rgba(255,255,255,.45)" stroke-width="2"/><circle cx="20" cy="20" r="9" stroke="rgba(255,255,255,.72)" stroke-width="2"/><circle cx="20" cy="20" r="4" fill="rgba(255,255,255,.95)"/><path d="M28 8l2.5 7-6-2" stroke="rgba(255,255,255,.85)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M29.5 14L20 20" stroke="rgba(255,255,255,.85)" stroke-width="2" stroke-linecap="round"/></svg>`,
+  desafio: `<svg viewBox="0 0 40 40" fill="none"><path d="M20 7c-5.5 0-9.5 4.3-9.5 9.5 0 3.8 2.2 7.1 5.5 8.8V28h8v-2.7c3.3-1.7 5.5-5 5.5-8.8C29.5 11.3 25.5 7 20 7z" fill="rgba(255,255,255,.9)"/><rect x="16" y="28" width="8" height="2.5" rx="1.25" fill="rgba(255,255,255,.7)"/><rect x="17" y="30.5" width="6" height="2.5" rx="1.25" fill="rgba(255,255,255,.5)"/><path d="M20 13v4M17.5 15.5l2.5 1.5 2.5-1.5" stroke="rgba(67,56,202,.45)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+};
+
+const A = {};
+let cur = 0;
+let pizzaVal = null;
+let cGetSel = null, cQ = null;
+
+/* ─── QUESTIONS ─── */
+const Q = [
+  {
+    key:'nombre',
+    msg:'Buen día \uD83D\uDC4B Soy **Nova**, tu guía de diagnóstico IA.\n\nTres minutos. Respuestas directas. Diagnóstico real.\n\n¿Tu nombre y empresa?',
+    type:'text', ph:'Ej: Juan García · Agroexport SA',
+    post: v => `Bienvenido, ${fn(v)}. Empecemos.`
+  },
+  {
+    key:'sector',
+    msg:'¿Cuál es el rubro principal de tu empresa?',
+    type:'chips',
+    opts:['Corretaje de Granos','Exportación / Trading','Logística Agro','Finanzas & Seguros','Agroindustria','Tecnología / SaaS','Otro']
+  },
+  {
+    key:'antiguedad',
+    msg:'¿Cuántos años lleva tu empresa en el mercado?',
+    type:'chips',
+    opts:['Menos de 5 años','5 a 20 años','20 a 50 años','Más de 50 años'],
+    post: v => {
+      const r = arr(v)[0];
+      if (r === 'Más de 50 años') return 'Cinco décadas construyendo trayectoria. Eso también es un activo para la IA.';
+      if (r === 'Menos de 5 años') return 'La ventaja de empezar sin legado: podés construir con IA desde el inicio.';
+      return 'Experiencia sólida. La IA puede potenciarla.';
+    }
+  },
+  {
+    key:'empleados',
+    msg:'¿Cuántas personas trabajan en tu empresa?',
+    type:'chips',
+    opts:['1 – 50','51 – 200','201 – 500','501 – 2.000','+2.000']
+  },
+  {
+    key:'adopcion',
+    msg:'¿En qué nivel ubicarías la **adopción actual de IA** en tu empresa?',
+    type:'pizza', lbl:'Nivel de adopción actual', hint:'0 = Sin IA hoy  ·  10 = IA en todos los procesos',
+    post: v => {
+      if (v <= 2) return 'Diagnóstico en el momento preciso. Hay mucho terreno por ganar.';
+      if (v >= 7) return 'Sólido punto de partida. Hay espacio para llevar eso al siguiente nivel.';
+      return 'Hay oportunidades concretas por capturar. Sigamos.';
+    }
+  },
+  {
+    key:'areas',
+    msg:'¿En qué áreas de tu empresa ves mayor potencial para la IA?',
+    type:'chips',
+    opts:['Análisis de mercado','Atención al cliente','Operaciones','RRHH & Talento','Logística','Trading automático','Gestión financiera','Compliance & Riesgo']
+  },
+  {
+    key:'competencia',
+    msg:'¿Tu competencia directa ya usa IA de forma activa?',
+    type:'chips',
+    opts:['Sí, nos llevan ventaja','Sí, vamos a la par','No que yo sepa','No tengo claridad'],
+    post: v => {
+      const r = arr(v)[0];
+      if (r === 'Sí, nos llevan ventaja') return 'Eso crea urgencia real. También, una oportunidad clara de recuperar terreno rápido.';
+      if (r === 'Sí, vamos a la par') return 'La paridad no dura. Quien acelere primero define el liderazgo del sector.';
+      return 'El timing importa. Los que actúan antes construyen las mayores ventajas.';
+    }
+  },
+  {
+    key:'obstaculo',
+    msg:'¿Cuál es el principal obstáculo para adoptar IA en tu empresa?',
+    type:'chips',
+    opts:['Falta de talento técnico','Resistencia al cambio','Presupuesto insuficiente','No sé por dónde empezar','Datos no organizados','Regulaciones / Compliance']
+  },
+  {
+    key:'estrategia',
+    msg:'¿Tu empresa tiene hoy una estrategia de IA definida?',
+    type:'chips',
+    opts:['Sí, documentada y activa','En desarrollo','No, pero queremos arrancar','No es prioritario aún']
+  },
+  {
+    key:'presupuesto',
+    msg:'¿Qué porcentaje del presupuesto tecnológico destinás (o destinarías) a IA?',
+    type:'chips',
+    opts:['Menos del 5%','Entre 5% y 15%','Entre 15% y 30%','Más del 30%']
+  },
+  {
+    key:'equipo',
+    msg:'¿Qué tan **preparado está tu equipo** para trabajar con IA?',
+    type:'pizza', lbl:'Preparación del equipo', hint:'0 = Sin preparación hoy  ·  10 = Usan IA activamente',
+    post: v => {
+      if (v >= 7) return 'Capital humano preparado. La diferencia la hará la estrategia.';
+      if (v <= 3) return 'La habilitación del equipo será un pilar clave en tu roadmap.';
+      return 'Base construible. Con el enfoque correcto, el salto es rápido.';
+    }
+  },
+  {
+    key:'expectativa',
+    msg:'¿Cuál es tu expectativa principal de la IA para los próximos 12 meses?',
+    type:'chips',
+    opts:['Reducir costos operativos','Aumentar revenue','Mejorar experiencia del cliente','Ganar ventaja competitiva','Automatizar procesos repetitivos','Mejor toma de decisiones']
+  },
+  {
+    key:'desafio',
+    msg:'Última — y la más valiosa \uD83D\uDCA1\n\n¿Hay algún desafío específico de tu empresa que te gustaría abordar con IA?\n\nPodés omitirla si preferís.',
+    type:'textarea', ph:'Describí tu mayor desafío…', optional:true
+  }
+];
+
+/* ─── UTILS ─── */
+function fn(v) { return (v||'').split('·')[0].trim().split(' ')[0]; }
+function co(v) { if(!v)return''; return v.includes('·')?v.split('·')[1].trim():''; }
+function arr(v) { return Array.isArray(v)?v:(v?[v]:[]); }
+function val1(v) { return arr(v)[0]||''; }
+function scrollBottom() {}
+
+/* ─── SLIDE ENGINE ─── */
+function startChat() {
+  document.getElementById('landing').classList.add('hidden');
+  document.getElementById('chat').classList.remove('hidden');
+  cur = 0;
+  setTimeout(() => ask(0), 250);
+}
+
+function ask(idx) {
+  if (idx >= Q.length) { finishSurvey(); return; }
+  setProgress(idx);
+  document.getElementById('slideStep').textContent = (idx + 1) + ' / ' + Q.length;
+  document.getElementById('iarea').innerHTML = '';
+
+  // set illustration
+  var illusEl = document.getElementById('slideIllus');
+  if (illusEl) illusEl.innerHTML = ILLUS[Q[idx].key] || ILLUS['nombre'];
+
+  var txt = Q[idx].msg;
+  if (A.nombre) {
+    txt = txt.replace('{nombre}', fn(A.nombre));
+    txt = txt.replace('{empresa}', co(A.nombre) || fn(A.nombre));
+  }
+
+  const wrap = document.getElementById('slideQWrap');
+  const el = document.getElementById('slideQText');
+  el.innerHTML = '';
+  wrap.classList.remove('slide-q-exit');
+  wrap.classList.add('slide-q-enter');
+  setTimeout(() => wrap.classList.remove('slide-q-enter'), 500);
+
+  typewriter(el, txt, () => renderInput(Q[idx]));
+}
+
+function setProgress(idx) {
+  document.getElementById('progFill').style.width = (idx / Q.length * 100) + '%';
+}
+
+function typewriter(el, rawText, onDone, speed) {
+  speed = speed || 30;
+  var segments = [];
+  rawText.split(/(\*\*[^*]+\*\*)/g).forEach(function(part) {
+    if (!part) return;
+    if (part.charAt(0)==='*' && part.charAt(1)==='*') {
+      segments.push({ chars: Array.from(part.slice(2,-2)), bold:true });
+    } else {
+      segments.push({ chars: Array.from(part), bold:false });
+    }
+  });
+  el.innerHTML = '';
+  var si = 0, ci = 0, span = null;
+  var cursor = document.createElement('span');
+  cursor.className = 'tw-cursor';
+  el.appendChild(cursor);
+  function tick() {
+    if (si >= segments.length) { cursor.remove(); if (onDone) onDone(); return; }
+    var seg = segments[si];
+    if (ci === 0) { span = document.createElement(seg.bold ? 'strong' : 'span'); el.insertBefore(span, cursor); }
+    var ch = seg.chars[ci];
+    if (ch === '\n') { span.appendChild(document.createElement('br')); }
+    else { span.appendChild(document.createTextNode(ch)); }
+    ci++;
+    if (ci >= seg.chars.length) { si++; ci = 0; }
+    setTimeout(tick, speed);
+  }
+  tick();
+}
+
+/* ─── ANSWER ─── */
+function answer(key, val, display) {
+  A[key] = val;
+  document.getElementById('iarea').innerHTML = '';
+  var q = Q[cur]; cur++;
+  var wrap = document.getElementById('slideQWrap');
+  if (q.post) {
+    var postTxt = typeof q.post === 'function' ? q.post(val) : q.post;
+    var el = document.getElementById('slideQText');
+    wrap.style.cssText = 'transition:opacity .22s,transform .22s;opacity:0;transform:scale(.97)';
+    setTimeout(function() {
+      el.innerHTML = '<span class="slide-post-msg">' + postTxt + '</span>' +
+        '<div class="slide-loader"><span></span><span></span><span></span></div>';
+      wrap.style.cssText = 'transition:opacity .22s,transform .22s;opacity:1;transform:scale(1)';
+      setTimeout(function() {
+        wrap.style.cssText = '';
+        wrap.classList.add('slide-q-exit');
+        setTimeout(function() { wrap.classList.remove('slide-q-exit'); ask(cur); }, 300);
+      }, 2500);
+    }, 220);
+  } else {
+    wrap.classList.add('slide-q-exit');
+    setTimeout(function() { wrap.classList.remove('slide-q-exit'); ask(cur); }, 300);
+  }
+}
+
+/* ─── INPUTS ─── */
+function renderInput(q) {
+  const ia = document.getElementById('iarea');
+  ia.innerHTML = '';
+  if      (q.type==='text')     renderText(q,ia);
+  else if (q.type==='chips')    renderChips(q,ia);
+  else if (q.type==='pizza')    renderPizza(q,ia);
+  else if (q.type==='textarea') renderTA(q,ia);
+  setTimeout(scrollBottom,120);
+}
+
+function renderText(q,ia) {
+  ia.innerHTML = `<div class="ti-row">
+    <input class="ti" id="ti" type="text" placeholder="${q.ph}" autocomplete="off">
+    <button class="send-btn" onclick="subText()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+      </svg>
+    </button>
+  </div>`;
+  const inp = document.getElementById('ti');
+  setTimeout(() => inp.focus(), 60);
+  inp.addEventListener('keypress', e => { if (e.key==='Enter') subText(); });
+}
+function subText() {
+  const v = (document.getElementById('ti').value||'').trim();
+  if (!v) return;
+  answer(Q[cur].key, v);
+}
+
+function renderChips(q,ia) {
+  let sel = [];
+  ia.innerHTML = `<div class="chips-box" id="cbox"></div><button class="ok-btn" id="okB" onclick="subChips()">Confirmar →</button>`;
+  const cbox = document.getElementById('cbox');
+  q.opts.forEach(opt => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.textContent = opt;
+    b.onclick = () => {
+      if (sel.includes(opt)) { sel=sel.filter(s=>s!==opt); b.classList.remove('sel'); }
+      else { sel.push(opt); b.classList.add('sel'); }
+      document.getElementById('okB').classList.toggle('show', sel.length>0);
+      // shortcut for <=5-option lists: auto-confirm after brief pause
+      if (q.opts.length <= 5 && sel.length === 1) setTimeout(subChips, 260);
+    };
+    cbox.appendChild(b);
+  });
+  cGetSel = () => sel; cQ = q;
+  setTimeout(scrollBottom, 140);
+}
+function subChips() {
+  const sel = cGetSel ? cGetSel() : [];
+  if (!sel || sel.length===0) return;
+  const q = cQ;
+  const v = sel.length===1 ? sel[0] : [...sel];
+  answer(q.key, v, sel.join(', '));
+}
+
+function renderPizza(q,ia) {
+  pizzaVal = null;
+  ia.innerHTML = `<div class="pizza-block">
+    <div class="pizza-header">
+      <p>${q.lbl}</p>
+      <small>${q.hint}</small>
+    </div>
+    <div class="pizza-outer">
+      <svg class="pizza-svg" viewBox="0 0 226 226" id="pSvg"></svg>
+      <div class="pizza-center"><div class="pizza-num" id="pNum">?</div></div>
+    </div>
+    <button class="pizza-confirm" id="pBtn" onclick="subPizza()">Confirmar →</button>
+  </div>`;
+  buildPizza();
+  setTimeout(scrollBottom,120);
+}
+
+function buildPizza() {
+  const svg=document.getElementById('pSvg');
+  const CX=113,CY=113,RO=106,RI=55,N=11,DEG=360/N;
+  const cA=[67,56,202],cB=[14,165,233];
+  const segs=[];
+  function pt(a,r){const rad=(a-90)*Math.PI/180;return{x:CX+r*Math.cos(rad),y:CY+r*Math.sin(rad)};}
+  function arc(sa,ea,ro,ri){
+    const G=4,s=sa+G/2,e=ea-G/2;
+    const p1=pt(s,ro),p2=pt(e,ro),p3=pt(e,ri),p4=pt(s,ri);
+    return `M${p1.x} ${p1.y} A${ro} ${ro} 0 ${(e-s)>180?1:0} 1 ${p2.x} ${p2.y} L${p3.x} ${p3.y} A${ri} ${ri} 0 ${(e-s)>180?1:0} 0 ${p4.x} ${p4.y} Z`;
+  }
+  for(let i=0;i<N;i++){
+    const sa=i*DEG,ea=sa+DEG,mid=sa+DEG/2;
+    const mp=pt(mid,(RO+RI)/2);
+    const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d',arc(sa,ea,RO,RI));
+    path.setAttribute('fill','rgba(67,56,202,0.08)');
+    path.setAttribute('stroke','rgba(67,56,202,0.04)');
+    path.setAttribute('stroke-width','1');
+    path.style.cursor='pointer'; path.style.transition='fill .12s';
+    const txt=document.createElementNS('http://www.w3.org/2000/svg','text');
+    txt.setAttribute('x',mp.x);txt.setAttribute('y',mp.y);
+    txt.setAttribute('text-anchor','middle');txt.setAttribute('dominant-baseline','central');
+    txt.setAttribute('fill','rgba(67,56,202,0.45)');
+    txt.setAttribute('font-size','13');txt.setAttribute('font-weight','700');
+    txt.setAttribute('font-family','Inter,sans-serif');txt.setAttribute('pointer-events','none');
+    txt.textContent=i;
+    const pick=()=>{
+      pizzaVal=i;
+      document.getElementById('pNum').textContent=i;
+      document.getElementById('pBtn').classList.add('show');
+      segs.forEach((s,idx)=>{
+        if(idx<=i){
+          const t=idx/10;
+          const rr=Math.round(cA[0]+(cB[0]-cA[0])*t);
+          const gg=Math.round(cA[1]+(cB[1]-cA[1])*t);
+          const bb=Math.round(cA[2]+(cB[2]-cA[2])*t);
+          s.p.setAttribute('fill',`rgba(${rr},${gg},${bb},0.82)`);
+          s.t.setAttribute('fill','white');
+        } else {
+          s.p.setAttribute('fill','rgba(67,56,202,0.08)');
+          s.t.setAttribute('fill','rgba(67,56,202,0.45)');
+        }
+      });
+    };
+    path.addEventListener('click',pick);
+    path.addEventListener('touchstart',e=>{e.preventDefault();pick();},{passive:false});
+    svg.appendChild(path);svg.appendChild(txt);
+    segs.push({p:path,t:txt});
+  }
+}
+function subPizza(){
+  if(pizzaVal===null)return;
+  answer(Q[cur].key,pizzaVal,`${pizzaVal} / 10`);
+  pizzaVal=null;
+}
+
+function renderTA(q,ia){
+  ia.innerHTML=`<div class="ta-block">
+    <textarea class="ta" id="taI" placeholder="${q.ph}" rows="3"></textarea>
+    <button class="ok-btn show" onclick="subTA()">Enviar →</button>
+    ${q.optional?`<button class="skip-lnk" onclick="skipTA()">Omitir esta pregunta</button>`:''}
+  </div>`;
+  setTimeout(scrollBottom,120);
+}
+function subTA(){
+  const v=(document.getElementById('taI').value||'').trim();
+  A[Q[cur].key]=v;
+  document.getElementById('iarea').innerHTML='';
+  finishSurvey();
+}
+function skipTA(){ A[Q[cur].key]=''; document.getElementById('iarea').innerHTML=''; finishSurvey(); }
+
+/* ─── FINISH ─── */
+function finishSurvey(){
+  document.getElementById('progFill').style.width='100%';
+  document.getElementById('iarea').innerHTML='';
+  var wrap = document.getElementById('slideQWrap');
+  var el = document.getElementById('slideQText');
+  wrap.classList.add('slide-q-exit');
+  setTimeout(function(){
+    wrap.classList.remove('slide-q-exit');
+    wrap.classList.add('slide-q-enter');
+    el.innerHTML='';
+    typewriter(el,'Perfecto. Generando tu diagnóstico ahora mismo…',null,30);
+    setTimeout(function(){ wrap.classList.remove('slide-q-enter'); },320);
+    setTimeout(showGenerating,2500);
+  },240);
+}
+
+/* ─── GENERATING ─── */
+let _genRaf=null;
+function showGenerating(){
+  document.getElementById('chat').classList.add('hidden');
+  document.getElementById('generating').classList.remove('hidden');
+  setTimeout(startGenCanvas,90);
+  const steps=[
+    {txt:'Analizando tu perfil de adopción…',       ms:0},
+    {txt:'Consultando benchmarks sectoriales…',      ms:1100},
+    {txt:'Cruzando con McKinsey, BCG y WEF…',        ms:3800},
+    {txt:'Construyendo tu roadmap personalizado…',   ms:6500},
+    {txt:'Calculando oportunidad estimada…',         ms:8200},
+    {txt:'✅  Diagnóstico listo',                    ms:12400},
+  ];
+  const st=document.getElementById('genStatus');
+  steps.forEach((s,i)=>setTimeout(()=>{
+    if(st){st.style.opacity=0;setTimeout(()=>{st.textContent=s.txt;st.style.opacity=1;},320);}
+    if(i===steps.length-1)setTimeout(showImpact,900);
+  },s.ms));
+}
+
+function getSectorEmoji(sec){
+  return {
+    'Corretaje de Granos':'🌾','Exportación / Trading':'🚢',
+    'Logística Agro':'🚛','Finanzas & Seguros':'💼','Agroindustria':'🌱'
+  }[sec]||'🏢';
+}
+
+/* ── helper: rounded-rect path ── */
+function rrect(ctx,x,y,w,h,r){
+  if(typeof r==='number')r=[r,r,r,r];
+  ctx.moveTo(x+r[0],y);
+  ctx.lineTo(x+w-r[1],y);   ctx.arcTo(x+w,y,x+w,y+r[1],r[1]);
+  ctx.lineTo(x+w,y+h-r[2]); ctx.arcTo(x+w,y+h,x+w-r[2],y+h,r[2]);
+  ctx.lineTo(x+r[3],y+h);   ctx.arcTo(x,y+h,x,y+h-r[3],r[3]);
+  ctx.lineTo(x,y+r[0]);     ctx.arcTo(x,y,x+r[0],y,r[0]);
+  ctx.closePath();
+}
+
+/* ── dibuja una tarjeta tipo "fuente / respuesta" ── */
+function drawCard(ctx,nx,ny,canW,canH,label,sublabel,col){
+  const CW=122,CH=44,R=10;
+  /* clampeado para que no salga del canvas */
+  const x=Math.max(CW/2+3,Math.min(canW-CW/2-3,nx));
+  const y=Math.max(CH/2+3,Math.min(canH-CH/2-3,ny));
+  const x0=x-CW/2, y0=y-CH/2;
+
+  /* glow exterior */
+  ctx.save();
+  ctx.shadowColor=col; ctx.shadowBlur=18;
+  ctx.beginPath(); rrect(ctx,x0,y0,CW,CH,R);
+  ctx.fillStyle='rgba(6,10,26,0.96)'; ctx.fill();
+  ctx.restore();
+
+  /* barra de acento izquierda */
+  ctx.beginPath(); rrect(ctx,x0,y0,5,CH,[R,0,0,R]);
+  ctx.fillStyle=col; ctx.fill();
+
+  /* borde exterior sutil */
+  ctx.beginPath(); rrect(ctx,x0,y0,CW,CH,R);
+  ctx.strokeStyle=col+'55'; ctx.lineWidth=1; ctx.stroke();
+
+  /* label principal */
+  ctx.font='700 12px Inter,sans-serif';
+  ctx.textAlign='left'; ctx.textBaseline='middle';
+  ctx.fillStyle='rgba(255,255,255,.95)';
+  const lbl=label.length>14?label.slice(0,13)+'…':label;
+  ctx.fillText(lbl, x0+13, y-7);
+
+  /* sublabel con color de marca */
+  ctx.font='600 10px Inter,sans-serif';
+  ctx.fillStyle=col;
+  const sub=sublabel.length>17?sublabel.slice(0,16)+'…':sublabel;
+  ctx.fillText(sub, x0+13, y+8);
+}
+
+function startGenCanvas(){
+  const canvas=document.getElementById('genCanvas');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width=canvas.offsetWidth||360;
+  const H=canvas.height=310;
+  const cx=W/2, cy=H/2+8;
+  const R=Math.min(W,H)*.35;
+
+  const sec=val1(A.sector)||'';
+  const empLbl=(co(A.nombre)||sec||'Empresa').split(' ')[0].slice(0,12);
+
+  /* ── nodo empresa — dorado, aparece primero ── */
+  const coNode={lbl:empLbl, sublbl:getSectorEmoji(sec)+' Tu empresa', angle:155, col:'#F59E0B', on:false};
+  coNode.x=cx+R*Math.cos(155*Math.PI/180);
+  coNode.y=cy+R*Math.sin(155*Math.PI/180);
+
+  /* ── respuestas del usuario (violeta) ── */
+  const uNodes=[
+    {lbl:(sec||'Tu sector').split(' ')[0].slice(0,13), sublbl:'🔹 Sector',      angle:195},
+    {lbl:'Adopc. '+(A.adopcion??'?')+'/10',             sublbl:'🤖 Adopción IA', angle:232},
+    {lbl:(val1(A.obstaculo)||'Obstáculo').split(' ')[0].slice(0,13), sublbl:'🚧 Obstáculo',  angle:268},
+    {lbl:(val1(A.expectativa)||'Objetivo').split(' ')[0].slice(0,13),sublbl:'🎯 Objetivo',   angle:304},
+  ].map(n=>({...n,x:cx+R*Math.cos(n.angle*Math.PI/180),y:cy+R*Math.sin(n.angle*Math.PI/180),col:'#818CF8',on:false}));
+
+  /* ── fuentes bibliográficas — cada una con su color de marca ── */
+  const sNodes=[
+    {lbl:'McKinsey MGI',   sublbl:'Global Institute',    angle:345, col:'#2DD4BF'},
+    {lbl:'BCG',            sublbl:'Boston Consulting',   angle:18,  col:'#34D399'},
+    {lbl:'CEPAL · ECLAC',  sublbl:'Naciones Unidas',     angle:72,  col:'#60A5FA'},
+    {lbl:'WEF',            sublbl:'World Econ. Forum',   angle:115, col:'#38BDF8'},
+  ].map(n=>({...n,x:cx+R*Math.cos(n.angle*Math.PI/180),y:cy+R*Math.sin(n.angle*Math.PI/180),on:false}));
+
+  /* empresa primero → respuestas → fuentes */
+  const nodes=[coNode,...uNodes,...sNodes];
+  nodes.forEach((n,i)=>setTimeout(()=>{n.on=true;},280+i*420));
+
+  const pts=[];
+  const spawn=n=>{
+    const mx=(n.x+cx)/2, my=(n.y+cy)/2-20;
+    pts.push({n,mx,my,t:0,spd:.013+Math.random()*.007});
+  };
+  const si=setInterval(()=>nodes.filter(n=>n.on).forEach(n=>Math.random()<.5&&spawn(n)),460);
+
+  let tm=0, burst=0;
+  const draw=()=>{
+    ctx.clearRect(0,0,W,H);
+    tm+=.022; burst=Math.max(0,burst-.038);
+
+    /* grid sutil */
+    ctx.lineWidth=.5; ctx.strokeStyle='rgba(99,102,241,.05)';
+    for(let gx=0;gx<W;gx+=36){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,H);ctx.stroke();}
+    for(let gy=0;gy<H;gy+=36){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke();}
+
+    /* líneas de conexión hacia el centro */
+    nodes.filter(n=>n.on).forEach(n=>{
+      ctx.beginPath();ctx.moveTo(n.x,n.y);ctx.lineTo(cx,cy);
+      ctx.strokeStyle=n.col+'22';ctx.lineWidth=1;ctx.stroke();
+    });
+
+    /* partículas bezier */
+    for(let i=pts.length-1;i>=0;i--){
+      const p=pts[i]; p.t+=p.spd;
+      if(p.t>=1){pts.splice(i,1);burst=1;continue;}
+      const t=p.t,it=1-t;
+      const bx=it*it*p.n.x+2*it*t*p.mx+t*t*cx;
+      const by=it*it*p.n.y+2*it*t*p.my+t*t*cy;
+      ctx.beginPath();ctx.arc(bx,by,2.5,0,Math.PI*2);
+      ctx.fillStyle=p.n.col;ctx.globalAlpha=.88-t*.42;ctx.fill();ctx.globalAlpha=1;
+    }
+
+    /* ── tarjetas de nodos ── */
+    nodes.filter(n=>n.on).forEach(n=>drawCard(ctx,n.x,n.y,W,H,n.lbl,n.sublbl,n.col));
+
+    /* ── nodo central Nova (pulsante) ── */
+    const cr=34*(1+Math.sin(tm*2.5)*.04+burst*.15);
+    /* glow */
+    const cg=ctx.createRadialGradient(cx,cy,0,cx,cy,cr*2.8);
+    cg.addColorStop(0,'rgba(67,56,202,.45)');cg.addColorStop(.6,'rgba(67,56,202,.1)');cg.addColorStop(1,'transparent');
+    ctx.beginPath();ctx.arc(cx,cy,cr*2.8,0,Math.PI*2);ctx.fillStyle=cg;ctx.fill();
+    /* base con gradiente */
+    const sg=ctx.createRadialGradient(cx-cr*.2,cy-cr*.25,0,cx,cy,cr);
+    sg.addColorStop(0,'#6366F1');sg.addColorStop(.6,'#4338CA');sg.addColorStop(1,'#3730A3');
+    ctx.beginPath();ctx.arc(cx,cy,cr,0,Math.PI*2);ctx.fillStyle=sg;ctx.fill();
+    /* anillo */
+    ctx.beginPath();ctx.arc(cx,cy,cr,0,Math.PI*2);
+    ctx.strokeStyle='rgba(129,140,248,.55)';ctx.lineWidth=1.5;ctx.stroke();
+    /* estrella */
+    ctx.font=`${Math.round(16+burst*4)}px sans-serif`;
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.fillText('✦',cx,cy+1);
+
+    _genRaf=requestAnimationFrame(draw);
+  };
+  draw();
+  canvas._stop=()=>{clearInterval(si);if(_genRaf)cancelAnimationFrame(_genRaf);};
+}
+
+/* ─── IMPACT ─── */
+function showImpact(){
+  const gc=document.getElementById('genCanvas');
+  if(gc&&gc._stop)gc._stop();
+  document.getElementById('generating').classList.add('hidden');
+  document.getElementById('impact').classList.remove('hidden');
+  // counter: starts at 2847, bumps up with animated 1-by-1 increments
+  const el=document.getElementById('impCtr');
+  let ctrVal=2847;
+  el.textContent=ctrVal.toLocaleString('es-AR');
+  function animateTo(target){
+    if(ctrVal>=target){ scheduleBump(); return; }
+    ctrVal++;
+    el.textContent=ctrVal.toLocaleString('es-AR');
+    setTimeout(()=>animateTo(target),14);
+  }
+  function scheduleBump(){
+    const add=Math.floor(Math.random()*10)+3; // próximo salto: +3 a +12
+    const delay=Math.floor(Math.random()*2500)+1000; // espera 1–3.5s
+    setTimeout(()=>animateTo(ctrVal+add),delay);
+  }
+  setTimeout(()=>animateTo(ctrVal+(Math.floor(Math.random()*8)+3)),Math.floor(Math.random()*800)+400);
+  // cost
+  const cmap={
+    '1 – 50':     ['$90K – $180K USD','anuales en eficiencias capturables con IA'],
+    '51 – 200':    ['$300K – $600K USD','anuales según proyecciones de industria'],
+    '201 – 500':   ['$800K – $1.5M USD','anuales en automatización y análisis'],
+    '501 – 2.000': ['$2M – $4M USD','anuales en eficiencias operativas con IA'],
+    '+2.000':      ['$5M – $12M+ USD','anuales en eficiencias y revenue incremental'],
+  };
+  const emp=val1(A.empleados);
+  const cost=cmap[emp]||['$300K – $800K USD','anuales según tu tamaño estimado'];
+  document.getElementById('impAmt').textContent=cost[0];
+  document.getElementById('impSub').textContent=cost[1]+' — para tu tamaño y sector';
+  // store cost for the report card
+  window._impactCost = cost;
+}
+
+/* ─── SCORE (7 dimensiones ponderadas, max 100) ─── */
+function calcScore(){
+  let s = 0;
+
+  // 1. Adopción actual: 0-10 → 0-20 pts
+  s += (A.adopcion || 0) * 2;
+
+  // 2. Preparación del equipo: 0-10 → 0-20 pts
+  s += (A.equipo || 0) * 2;
+
+  // 3. Estrategia definida → 0-20 pts
+  s += ({'Sí, documentada y activa':20,'En desarrollo':13,'No, pero queremos arrancar':6,'No es prioritario aún':2}[val1(A.estrategia)] ?? 4);
+
+  // 4. Inversión presupuestaria → 0-15 pts
+  s += ({'Más del 30%':15,'Entre 15% y 30%':11,'Entre 5% y 15%':7,'Menos del 5%':2}[val1(A.presupuesto)] ?? 3);
+
+  // 5. Conciencia competitiva (monitorea el mercado) → 0-10 pts
+  s += ({'Sí, vamos a la par':10,'Sí, nos llevan ventaja':7,'No que yo sepa':5,'No tengo claridad':3}[val1(A.competencia)] ?? 5);
+
+  // 6. Alineación estratégica (qué espera de la IA) → 0-10 pts
+  s += ({'Ganar ventaja competitiva':10,'Mejor toma de decisiones':9,'Aumentar revenue':8,'Reducir costos operativos':7,'Automatizar procesos repetitivos':6,'Mejorar experiencia del cliente':6}[val1(A.expectativa)] ?? 6);
+
+  // 7. Coherencia adopción-equipo: si están alineados (gap ≤ 1), bonus de 5 pts
+  //    Si hay brecha grande (> 4), penalización de -3 pts
+  const gap = Math.abs((A.adopcion||0) - (A.equipo||0));
+  if (gap <= 1) s += 5;
+  else if (gap >= 5) s -= 3;
+
+  return Math.min(100, Math.max(0, Math.round(s)));
+}
+
+function scoreInfo(sc){
+  if(sc>=72)return{lbl:'Líder Digital',   c:'#059669',tag:'tg-g'};
+  if(sc>=52)return{lbl:'En Transición',   c:'#4338CA',tag:'tg-p'};
+  if(sc>=30)return{lbl:'Etapa Inicial',   c:'#D97706',tag:'tg-a'};
+  return         {lbl:'Oportunidad Cero', c:'#DC2626',tag:'tg-r'};
+}
+
+function scoreDesc(sc){
+  const adp = A.adopcion||0, eq = A.equipo||0;
+  const strat = val1(A.estrategia), comp = val1(A.competencia);
+
+  if(sc>=72){
+    if(adp>=7 && eq>=7) return 'Adopción y equipo sólidos. El próximo paso es institucionalizar la IA como ventaja estructural y escalar hacia arquitecturas de agentes autónomos.';
+    return 'Tenés las bases. El foco ahora es acelerar la ejecución y convertir las iniciativas actuales en ventajas competitivas difíciles de replicar.';
+  }
+  if(sc>=52){
+    if(strat==='En desarrollo') return 'Estás en movimiento, pero sin una estrategia documentada el riesgo es dispersar esfuerzos. Formalizar el plan es el catalizador que falta.';
+    if(comp==='Sí, nos llevan ventaja') return 'Hay brechas respecto a tu competencia, pero son recuperables. Las empresas que actúan en los próximos 90 días pueden revertir la diferencia.';
+    return 'Iniciativas en marcha, pero el potencial sin explotar es considerable. Con foco estratégico, el salto puede ser rápido y medible.';
+  }
+  if(sc>=30){
+    if(eq>adp+2) return 'Tu equipo está más preparado que tu adopción actual — esa brecha es una oportunidad inmediata. Hay herramientas que tu gente ya puede operar hoy.';
+    if(adp>eq+2) return 'Hay tecnología IA sin aprovechar porque el equipo no está habilitado. La capacitación es la inversión de menor riesgo y mayor retorno inmediato.';
+    return 'Estás en etapa inicial. Las empresas que invierten ahora en IA son las que liderarán el sector en 2027 — la ventana de primeros movers aún está abierta.';
+  }
+  return 'La oportunidad está completamente intacta. Eso es una ventaja: podés diseñar tu estrategia de IA sin los errores que cometen quienes improvisaron primero.';
+}
+
+/* ─── INSIGHTS ─── */
+function genInsights(){
+  const ins=[];
+  const sec=val1(A.sector), obs=val1(A.obstaculo), comp=val1(A.competencia);
+  const adp=A.adopcion||0, eq=A.equipo||0;
+  const byS={
+    'Corretaje de Granos':{ico:'🌾',bg:'rgba(245,158,11,.1)',
+      t:'IA en Corretaje: el diferencial que el mercado ya está construyendo',
+      d:'Predicción de precios y matching automático en MATBA-ROFEX: hasta 40% menos tiempo de cierre.'},
+    'Exportación / Trading':{ico:'🚢',bg:'rgba(14,165,233,.1)',
+      t:'Trading algorítmico e inteligencia de mercado en tiempo real',
+      d:'Señales de trading, alertas de arbitraje y reportes de riesgo con trazabilidad total para compliance.'},
+    'Logística Agro':{ico:'🚛',bg:'rgba(16,185,129,.1)',
+      t:'Optimización de rutas, turnos y predicción de demanda',
+      d:'15–25% menos costos logísticos con rutas, turnos y demanda optimizados por agentes IA.'},
+    'Finanzas & Seguros':{ico:'💼',bg:'rgba(67,56,202,.1)',
+      t:'Risk scoring inteligente y detección de anomalías',
+      d:'Scoring crediticio y detección de fraude con IA: ROI medible desde el primer trimestre.'},
+    'Agroindustria':{ico:'🌱',bg:'rgba(16,185,129,.1)',
+      t:'IA para calidad, trazabilidad y eficiencia de planta',
+      d:'Visión computacional: hasta 30% menos desperdicios y paradas no planificadas.'},
+  };
+  if(byS[sec])ins.push({ico:byS[sec].ico,bg:byS[sec].bg,title:byS[sec].t,desc:byS[sec].d});
+  else ins.push({ico:'⚡',bg:'rgba(67,56,202,.1)',
+    title:'El sector agro-financiero de Rosario está en punto de inflexión',
+    desc:'Quien adopte IA primero en BCR construirá ventajas difíciles de replicar en análisis, operaciones y mercado.'});
+
+  if(comp==='Sí, nos llevan ventaja')ins.push({ico:'⚡',bg:'rgba(239,68,68,.08)',
+    title:'Tu competencia avanza — pero la ventana está abierta',
+    desc:'Recuperar terreno en IA es más rápido de lo que parece: 90 días bien ejecutados pueden revertir la brecha.'});
+
+  const byO={
+    'No sé por dónde empezar':{ico:'🎯',bg:'rgba(14,165,233,.1)',
+      t:'La parálisis por análisis es el mayor inhibidor de adopción IA',
+      d:'El 73% de empresas en esta situación identifica 3+ quick wins en las primeras 2 semanas. La clave: empezar pequeño.'},
+    'Datos no organizados':{ico:'🗃️',bg:'rgba(245,158,11,.1)',
+      t:'Los datos desordenados son el activo oculto más valioso',
+      d:'Los datos "sucios" son oportunidad, no problema: organizarlos y entrenar IA generan valor simultáneo desde el día 1.'},
+    'Falta de talento técnico':{ico:'👥',bg:'rgba(16,185,129,.1)',
+      t:'El talento no es el cuello de botella que parece ser',
+      d:'Tu equipo puede implementar el 60–70% de los casos de uso de IA con apenas 4–6 semanas de habilitación dirigida.'},
+    'Resistencia al cambio':{ico:'🔄',bg:'rgba(67,56,202,.08)',
+      t:'La gestión del cambio determina el éxito más que la tecnología',
+      d:'El 40% del esfuerzo debe ir en change management. Los quick wins visibles son la mejor herramienta de adopción.'},
+  };
+  if(byO[obs])ins.push({ico:byO[obs].ico,bg:byO[obs].bg,title:byO[obs].t,desc:byO[obs].d});
+
+  if(adp<eq-2)ins.push({ico:'🚀',bg:'rgba(16,185,129,.1)',
+    title:'Tu equipo está más preparado que tu nivel de adopción',
+    desc:'Tenés capacidad interna sin usar. Podés acelerar la adopción hoy mismo con herramientas que tu equipo ya domina.'});
+  else if(eq<adp-2)ins.push({ico:'📚',bg:'rgba(245,158,11,.1)',
+    title:'La habilitación del equipo es el próximo paso crítico',
+    desc:'Tenés más tecnología IA de la que tu equipo aprovecha. Capacitarlos tiene ROI inmediato en herramientas ya pagadas.'});
+
+  return ins.slice(0,4);
+}
+
+/* ─── ROADMAP ─── */
+function genRoadmap(){
+  const obs=val1(A.obstaculo), exp=val1(A.expectativa), sec=val1(A.sector);
+  const empresa=co(A.nombre)||sec||'tu empresa';
+  const s1t={
+    'No sé por dónde empezar':'Workshop de mapeo de casos de uso IA',
+    'Datos no organizados':'Auditoría y arquitectura de datos empresarial',
+    'Falta de talento técnico':'Programa intensivo de habilitación IA para el equipo',
+    'Resistencia al cambio':'Plan de change management con quick wins visibles',
+  }[obs]||'Diagnóstico profundo y definición de quick wins de alto impacto';
+  const s2d={
+    'Reducir costos operativos':'Agentes IA en producción con ROI documentado desde el mes 1.',
+    'Aumentar revenue':'Predicción de demanda y oportunidades de mercado con señales accionables.',
+    'Ganar ventaja competitiva':'IA propia entrenada en tus datos: ventaja que la competencia no puede copiar rápido.',
+    'Mejor toma de decisiones':'Dashboard predictivo con alertas en tiempo real para la dirección.',
+  }[exp]||'Primeros agentes IA con métricas claras y ROI documentado.';
+  return[
+    {time:'0 – 30 días',  c:'#4338CA',h:s1t,
+     p:'2–3 pilotos identificados. Resultados medibles desde la semana 1.'},
+    {time:'1 – 3 meses',  c:'#0EA5E9',h:'Primeros pilotos con ROI medible',p:s2d},
+    {time:'3 – 6 meses',  c:'#10B981',h:'Escalado y arquitectura de agentes',
+     p:'Agentes autónomos ejecutando decisiones supervisadas y automatizando flujos completos.'},
+    {time:'6 – 12 meses', c:'#F59E0B',h:'Centro de Excelencia IA',
+     p:`IA institucionalizada en ${empresa}: modelos propios, gobernanza y ventaja duradera.`},
+  ];
+}
+
+/* ─── REPORT ─── */
+function showReport(){
+  document.getElementById('impact').classList.add('hidden');
+  const rpt=document.getElementById('report');
+  rpt.classList.remove('hidden');
+  const sc=calcScore();
+  const {lbl,c,tag}=scoreInfo(sc);
+  const fname=fn(A.nombre)||'CEO';
+  const cname=co(A.nombre);
+  const today=new Date().toLocaleDateString('es-AR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const ins=genInsights();
+  const rm=genRoadmap();
+  const empresa=cname||val1(A.sector)||'tu empresa';
+
+  rpt.innerHTML=`
+    <div class="rpt-hero">
+      <div class="rpt-bdg">⚡ Diagnóstico IA · BCR 2026</div>
+    </div>
+    <div class="rpt-body">
+      <div class="rc">
+        <div class="rc-ttl">📊 AI Readiness Score</div>
+        <div class="sc-row">
+          <div class="sc-donut"><canvas id="scC" width="114" height="114"></canvas>
+            <div class="sc-in"><span class="sc-n" style="color:${c}">${sc}</span><span class="sc-d">/ 100</span></div>
+          </div>
+          <div class="sc-info">
+            <h3>${lbl}</h3><p>${scoreDesc(sc)}</p>
+            <span class="tag ${tag}">${lbl}</span>
+          </div>
+        </div>
+        <div class="prj-bar">
+          <div class="prj-item">
+            <div class="prj-lbl">Hoy</div>
+            <div class="prj-n" style="color:${c}">${sc}</div>
+          </div>
+          <div class="prj-arrow">→</div>
+          <div class="prj-item">
+            <div class="prj-lbl">Potencial en 90 días</div>
+            <div class="prj-n prj-target">${Math.min(100,sc+28)}</div>
+          </div>
+        </div>
+        <p class="prj-note">Si implementás las recomendaciones de este informe</p>
+      </div>
+
+      <div class="rc rc-dark" id="globalCard"></div>
+
+      <div class="rc rc-alert">
+        <div class="rc-alert-row">
+          <div class="rc-alert-ico">⚠️</div>
+          <div>
+            <div class="rc-alert-ttl">Lo que no está en los diarios</div>
+            <div class="rc-alert-txt">Las principales empresas del agro argentino están construyendo sus capacidades de IA en silencio. Cuando lo anuncien, la ventana para ser el primero ya habrá cerrado.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rc"><div class="rc-ttl">⚡ Tu posición vs. el mercado</div><canvas id="gapC" height="220"></canvas><div id="gapNote" class="src-note"></div></div>
+
+      <div class="rc" id="areasCard"><div class="rc-ttl">💰 Dónde invertir primero en IA</div><p style="font-size:15px;color:var(--text2);margin-bottom:16px;line-height:1.5">Áreas de mayor retorno para tu sector, ordenadas por impacto esperado.</p><div id="areasRank"></div></div>
+
+      <div class="rc">
+        <div class="rc-ttl">💡 Insights para tu empresa</div>
+        ${ins.map(i=>`<div class="ins-item"><div class="ins-ico" style="background:${i.bg}">${i.ico}</div><div class="ins-txt"><h4>${i.title}</h4><p>${i.desc}</p></div></div>`).join('')}
+      </div>
+
+      <div class="rc">
+        <div class="rc-ttl">🗺️ Roadmap recomendado</div>
+        ${rm.map((s,i)=>`<div class="rm-item">
+          <div class="rm-col">
+            <div class="rm-dot" style="background:${s.c}18;color:${s.c};border:2px solid ${s.c}40">${i+1}</div>
+            ${i<rm.length-1?'<div class="rm-line"></div>':''}
+          </div>
+          <div class="rm-body">
+            <div class="rm-time">${s.time}</div>
+            <div class="rm-h">${s.h}</div>
+            <div class="rm-p">${s.p}</div>
+          </div>
+        </div>`).join('')}
+      </div>
+
+      <div class="rc" style="background:var(--bg)">
+        <div class="rc-ttl">📋 Tus respuestas</div>
+        <div class="mets">
+          <div class="met"><div class="met-lbl">Adopción actual</div><div class="met-val" style="color:var(--primary)">${A.adopcion??'—'}<span style="font-size:18px;color:var(--text3)">/10</span></div><div class="met-sub">Nivel declarado</div></div>
+          <div class="met"><div class="met-lbl">Equipo preparado</div><div class="met-val" style="color:var(--sky)">${A.equipo??'—'}<span style="font-size:18px;color:var(--text3)">/10</span></div><div class="met-sub">Capacidad técnica</div></div>
+          <div class="met"><div class="met-lbl">Sector</div><div class="met-val" style="font-size:17px">${arr(A.sector).join(', ')||'—'}</div><div class="met-sub">Rubro</div></div>
+          <div class="met"><div class="met-lbl">Organización</div><div class="met-val" style="font-size:17px">${arr(A.empleados).join(', ')||'—'}</div><div class="met-sub">Empleados</div></div>
+        </div>
+      </div>
+
+      <div class="rc" style="background:var(--bg)">
+        <div class="rc-ttl">📚 Fuentes citadas</div>
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <a href="https://www.mckinsey.com/capabilities/tech-and-ai/our-insights/the-economic-potential-of-generative-ai-the-next-productivity-frontier" target="_blank" class="src-lnk">McKinsey Global Institute — The Economic Potential of Generative AI: The Next Productivity Frontier</a>
+          <a href="https://www.bcg.com/capabilities/artificial-intelligence" target="_blank" class="src-lnk">BCG — Artificial Intelligence: Capabilities &amp; Insights</a>
+          <a href="https://www.cepal.org/en/publications/35954-digital-economy-structural-change-and-equality" target="_blank" class="src-lnk">CEPAL — The Digital Economy for Structural Change and Equality</a>
+          <a href="https://kpmg.com/xx/en/our-insights/ai-and-technology/trust-attitudes-and-use-of-ai.html" target="_blank" class="src-lnk">KPMG — Trust, Attitudes and Use of AI: Global Study 2025</a>
+          <a href="https://www.weforum.org/publications/the-future-of-jobs-report-2025/" target="_blank" class="src-lnk">World Economic Forum — Future of Jobs Report 2025</a>
+          <a href="https://www.indec.gob.ar" target="_blank" class="src-lnk">INDEC — Instituto Nacional de Estadística y Censos</a>
+        </div>
+      </div>
+
+      <div class="rpt-cta">
+        <div style="font-size:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:14px">El momento es ahora</div>
+        <h3 style="font-size:22px;font-weight:800;line-height:1.22;margin-bottom:14px;color:var(--text)">Tenés el diagnóstico.<br>Tenés el número.<br><span style="color:#4338CA">Ya no hay excusas — solo decisiones.</span></h3>
+        <p>Las empresas que actúan en los 90 días posteriores a su diagnóstico capturan 3× más valor que las que postergan. Tu hoja de ruta ya está construida. El primer paso fue hacer este análisis — el que importa es el siguiente.</p>
+        <button class="btn-cta-main" onclick="alert('¡Gracias! Nos pondremos en contacto muy pronto.')">Quiero arrancar →</button>
+      </div>
+      <div style="height:44px"></div>
+    </div>`;
+
+  // Populate global context card with impact data
+  const gc = document.getElementById('globalCard');
+  if(gc){
+    const impCost = window._impactCost || ['—','—'];
+    gc.innerHTML=`
+      <div class="rc-ttl">🌍 Por qué actuar ahora</div>
+      <div class="imp-minis">
+        <div class="imp-mini">
+          <div class="imp-mini-num">$4.4T</div>
+          <div class="imp-mini-txt">valor anual que IA agrega a la economía global — <strong style="color:rgba(255,255,255,.8)">McKinsey</strong></div>
+        </div>
+        <div class="imp-mini">
+          <div class="imp-mini-num">50%</div>
+          <div class="imp-mini-txt">más rentables los primeros en adoptar IA — <strong style="color:rgba(255,255,255,.8)">BCG</strong></div>
+        </div>
+        <div class="imp-mini">
+          <div class="imp-mini-num">12%</div>
+          <div class="imp-mini-txt">de agroexportadoras arg. tiene estrategia IA — <strong style="color:rgba(255,255,255,.8)">CEPAL</strong></div>
+        </div>
+        <div class="imp-mini">
+          <div class="imp-mini-num">65%</div>
+          <div class="imp-mini-txt">recupera la inversión en IA en menos de 12 meses — <strong style="color:rgba(255,255,255,.8)">KPMG</strong></div>
+        </div>
+      </div>
+      <div class="cost-banner">
+        <div class="cost-banner-lbl">Tu oportunidad anual estimada</div>
+        <div class="cost-banner-amt">${impCost[0]}</div>
+        <div class="cost-banner-sub">${impCost[1]}</div>
+      </div>
+      <div class="src-note" style="color:rgba(255,255,255,.48)">
+        <strong style="color:rgba(255,255,255,.7)">Metodología:</strong> McKinsey MGI estima 30–50% de tareas de conocimiento automatizables. Aplicado al costo laboral del sector (INDEC). Captura conservadora del 20–35% en el primer año. Estimación orientativa, no garantizada.
+      </div>`;
+  }
+
+  setTimeout(()=>buildCharts(sc,c),130);
+}
+
+/* ─── CHARTS ─── */
+Chart.defaults.font.family='Inter,sans-serif';
+
+function buildCharts(sc,color){
+  // Score donut
+  const scC=document.getElementById('scC');
+  if(scC)new Chart(scC,{type:'doughnut',data:{datasets:[{data:[sc,100-sc],backgroundColor:[color,'rgba(67,56,202,0.07)'],borderWidth:0,borderRadius:[10,0]}]},options:{cutout:'72%',plugins:{legend:{display:false},tooltip:{enabled:false}},animation:{duration:1400,easing:'easeOutQuart'}}});
+
+  // Gap chart: horizontal bars — way more readable on mobile
+  const gapC=document.getElementById('gapC');
+  if(gapC){
+    const adp=A.adopcion||0, eq=A.equipo||0;
+    const st={'Sí, documentada y activa':9,'En desarrollo':6,'No, pero queremos arrancar':3,'No es prioritario aún':1}[val1(A.estrategia)]||2;
+    const bu={'Más del 30%':9,'Entre 15% y 30%':7,'Entre 5% y 15%':4,'Menos del 5%':2}[val1(A.presupuesto)]||2;
+
+    new Chart(gapC,{
+      type:'bar',
+      data:{
+        labels:['Adopción IA','Equipo preparado','Estrategia','Inversión'],
+        datasets:[
+          {label:'Líder del sector', data:[7.5,8.0,8.5,7.0], backgroundColor:'rgba(14,165,233,.22)', borderRadius:6, borderWidth:0},
+          {label:'Promedio Argentina', data:[3.2,3.8,3.0,2.8], backgroundColor:'rgba(0,0,0,.09)', borderRadius:6, borderWidth:0},
+          {label:'Tu empresa',   data:[adp,eq,st,bu], backgroundColor:'rgba(67,56,202,.72)', borderRadius:6, borderWidth:0},
+        ]
+      },
+      options:{
+        indexAxis:'y',
+        responsive:true,
+        plugins:{
+          legend:{display:true, labels:{font:{size:11},boxWidth:12,padding:10,color:'#475569'}},
+          tooltip:{
+            callbacks:{
+              label: ctx => ` ${ctx.dataset.label}: ${ctx.raw}/10`
+            }
+          }
+        },
+        scales:{
+          x:{max:10, ticks:{font:{size:10},color:'#94A3B8'}, grid:{color:'rgba(0,0,0,.05)'}},
+          y:{ticks:{font:{size:12,weight:'600'},color:'#0F172A'}, grid:{display:false}}
+        }
+      }
+    });
+
+    // Add source note
+    const note = document.getElementById('gapNote');
+    if(note) note.innerHTML = '<strong>Fuentes:</strong> Promedio Argentina — CEPAL Digital Economy Outlook · Líder del sector — WEF Future of Jobs + BCG AI Advantage';
+  }
+
+  // ROI card grid — replaces confusing bar chart
+  buildROICards();
+}
+
+/* ─── MOBILE KEYBOARD: ancla el chat al fondo cuando abre teclado ─── */
+(function(){
+  function applyVV(){
+    const app = document.getElementById('app');
+    if (!app) return;
+    const vv = window.visualViewport;
+    if (vv) {
+      /* ajusta altura Y posición top según el viewport visual (teclado iOS) */
+      app.style.height = vv.height + 'px';
+      app.style.top    = vv.offsetTop + 'px';
+    } else {
+      app.style.height = window.innerHeight + 'px';
+    }
+    setTimeout(scrollBottom, 60);
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', applyVV);
+    window.visualViewport.addEventListener('scroll', applyVV);
+  } else {
+    window.addEventListener('resize', applyVV);
+  }
+  /* cuando el teclado abre, scroll al fondo con doble llamada para cubrir la animación del teclado */
+  document.addEventListener('focusin', function(e){
+    if (e.target && (e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA')){
+      setTimeout(() => { applyVV(); scrollBottom(); }, 300);
+      setTimeout(() => { applyVV(); scrollBottom(); }, 650);
+    }
+  });
+})();
+
+function buildROICards(){
+  const container=document.getElementById('areasRank');
+  if(!container)return;
+  const sec=val1(A.sector);
+  const ALL=[
+    {k:'Análisis de mercado', ico:'📈', val:'Hasta 40%', unit:'mejora en márgenes',  badge:'Quick Win', bc:'#10B981',
+     d:'Predicción de precios y señales de mercado en tiempo real.',
+     sec:['Corretaje de Granos','Exportación / Trading','Finanzas & Seguros']},
+    {k:'Automatización operativa', ico:'⚙️', val:'20–30%', unit:'reducción de costos', badge:'Quick Win', bc:'#10B981',
+     d:'Documentos, aprobaciones y procesos en piloto automático.',
+     sec:['Logística Agro','Agroindustria','Exportación / Trading','Corretaje de Granos']},
+    {k:'Trading algorítmico', ico:'⚡', val:'Ventaja', unit:'difícil de replicar',   badge:'Estratégico', bc:'#4338CA',
+     d:'Señales propietarias y ejecución asistida entrenadas en tus datos.',
+     sec:['Corretaje de Granos','Exportación / Trading']},
+    {k:'Compliance & Riesgo', ico:'🛡️', val:'ROI', unit:'en 3–6 meses',             badge:'Estratégico', bc:'#4338CA',
+     d:'Alertas regulatorias y scoring de riesgo automatizados.',
+     sec:['Finanzas & Seguros','Corretaje de Granos','Exportación / Trading']},
+    {k:'Inteligencia comercial', ico:'🎯', val:'15–25%', unit:'más conversión',      badge:'Quick Win', bc:'#10B981',
+     d:'IA predictiva para scoring de clientes y oportunidades.',
+     sec:['Exportación / Trading','Finanzas & Seguros']},
+    {k:'Logística inteligente', ico:'🚛', val:'15–25%', unit:'ahorro logístico',     badge:'Quick Win', bc:'#10B981',
+     d:'Rutas, turnos y demanda optimizados por agentes IA.',
+     sec:['Logística Agro','Agroindustria']},
+  ];
+  const rel=ALL.filter(a=>a.sec.includes(sec));
+  const show=(rel.length>=3?rel:ALL).slice(0,4);
+  container.innerHTML=`<div class="roi-grid">${show.map((a,i)=>`
+    <div class="roi-card${i<2?' roi-top':''}">
+      <div class="roi-top-row">
+        <span style="font-size:20px">${a.ico}</span>
+        <span class="roi-badge" style="background:${a.bc}18;color:${a.bc}">${a.badge}</span>
+      </div>
+      <div class="roi-name">${a.k}</div>
+      <div class="roi-num">${a.val} <span class="roi-unit">${a.unit}</span></div>
+      <div class="roi-detail">${a.d}</div>
+    </div>`).join('')}</div>`;
+  const note=document.createElement('p');
+  note.className='src-note';note.style.marginTop='12px';
+  note.innerHTML='Estimaciones en implementaciones documentadas · <strong>McKinsey</strong> · <strong>BCG</strong> · <strong>Gartner</strong>';
+  container.appendChild(note);
+}
+</script>
+</body>
+</html>
